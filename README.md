@@ -1,38 +1,36 @@
 # IC35 Dino
 
-Chrome-Dino-Spiel (T-Rex Runner) für den **Siemens IC35 „The Unifier“**.
+Chrome-Dino-Spiel als eigenstaendige `.APP` fuer den **Siemens IC35** (Z80, 240x160 monochrom), gebaut mit SDCC.
 
-Status: Planung. Es gibt noch keinen lauffähigen Code.
+Status: **nicht am Geraet getestet.** Der Spielablauf ist am PC geprueft, ob die APP auf dem IC35 laeuft, ist offen.
 
-## Zielgerät
+## Grundlage
 
-| | |
+Das Projekt nutzt den Weg aus [ic35-viergewinnt](https://github.com/ThunderSooS/ic35-viergewinnt): APP-Header, Einsprung bei `0x4000`, Firmware-Aufrufe (`fw_clear`, `fw_text`, `fw_fill`, `fw_key`, `fw_poll`) und gemessene Tastencodes stammen von dort. Es werden keine proprietaeren SDK-Dateien verwendet.
+
+## Steuerung
+
+| Taste | Funktion |
 |---|---|
-| CPU | Z80, knapp 10 MHz |
-| RAM | 1 MB (aufgeteilt auf verschiedene Funktionen) |
-| Display | 240x160 Pixel, monochrom, ohne Beleuchtung |
-| Speicher | 2 MMC-Slots |
-| Eingabe | physische Tastatur |
+| Pfeil hoch, Leertaste, Enter | Springen (und Spiel starten) |
+| Pfeil runter | Ducken (in der Luft: schneller fallen) |
+| `Q` | Beenden |
 
-## Plan
+## Installation
 
-1. IC35 Developers Toolkit (SDK v1.48/v1.49, braucht Visual C++ 6.0 oder neuer) und SDK-Guide besorgen und lesen: https://archive.org/details/ic-35-sdk-v-1.48
-2. Herausfinden, wie eigene Anwendungen gebaut und aufs Gerät gebracht werden (Sync-Station oder MMC).
-3. Sprites als 1-Bit-Grafik anlegen (Dino laufend/duckend/tot, Kaktus klein/groß, Vogel, Boden, Wolke).
-4. Spielschleife: Springen, Ducken, Hindernisse, Geschwindigkeit steigt, Punktezähler, Highscore.
-5. Auf echter Hardware testen.
+1. Aus dem Tab *Actions* das Artefakt `IC35-DINO-APP` laden.
+2. Organizer-Daten und Karteninhalt sichern.
+3. `DINO.APP` nach `IC35\APP\DINO.APP` kopieren. Andere APPs nicht ueberschreiben.
 
-## Steuerung (geplant)
+## Bauen
 
-- Leertaste oder Pfeil hoch: springen
-- Pfeil runter: ducken
+- Test am PC: `gcc -std=c89 -Wall -Wextra -DDINO_TEST -o t tests/test_game.c && ./t`
+- APP: `python3 tools/build_app.py` (braucht SDCC)
 
-## Ordner
+## Offen / am Geraet abstimmen
 
-- `src/` Spielcode
-- `assets/` Sprites und Rohgrafiken
-- `docs/` Notizen zu SDK und Hardware
-
-## Verwandt
-
-- [ic35sync](https://github.com/ThunderSooS/ic35sync): Synchronisation IC35 mit Thunderbird
+- `FRAME_DELAY`, `JUMP_V`, `GRAV` in `src/game.c`: Es gibt keinen bekannten Timer, das Tempo haengt von Zeichen- und Schleifenzeit ab.
+- Grafik: Dino, Kakteen und Vogel sind aus Rechtecken zusammengesetzt (`fw_fill`).
+- Pro Frame werden nur geaenderte Bereiche neu gezeichnet; Flackern ist am Geraet zu pruefen.
+- `fw_poll` liefert Tastenereignisse, keinen gehaltenen Zustand. Ducken laeuft deshalb ca. 10 Frames pro Tastendruck.
+- Zustand liegt komplett auf dem Stack (kein globaler RAM), wie bei Vier Gewinnt.

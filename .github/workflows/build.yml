@@ -1,26 +1,27 @@
-name: Build PC-Testlauf
-
+name: Build IC35 app
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
-
+permissions:
+  contents: read
 jobs:
-  build:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Bauen
-        shell: bash
-        run: gcc -Wall -Wextra -o sim pc/sim.c src/game.c
-      - name: Ausfuehren
-        shell: bash
-        run: ./sim
+      - name: Logiktest am PC
+        run: gcc -std=c89 -Wall -Wextra -DDINO_TEST -o t tests/test_game.c && ./t
+      - name: SDCC installieren
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends sdcc
+      - name: DINO.APP bauen
+        run: python3 tools/build_app.py
       - uses: actions/upload-artifact@v4
         with:
-          name: sim-${{ matrix.os }}
-          path: sim*
+          name: IC35-DINO-APP
+          path: build/IC35-DINO/
+          if-no-files-found: error
+          retention-days: 30
