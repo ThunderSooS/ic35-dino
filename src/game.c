@@ -21,7 +21,7 @@ void fw_fill(unsigned short color, short x, short y, short w, short h) CALL0;
 
 /* Einstellbar: Geschwindigkeit pro Frame und Wartezeit am echten Geraet abstimmen */
 #define DELAY_UNIT 2500   /* Schleifendurchlaeufe pro Tempo-Stufe */
-#define TEMPO_DEFAULT 4   /* 1 = langsam ... 10 = schnell, im Titel mit Links/Rechts */
+#define TEMPO 8           /* Festwert: 1 = langsam ... 10 = schnell */
 #define JUMP_V 112     /* 1/16 px pro Frame */
 #define GRAV 10        /* 1/16 px pro Frame^2 */
 #define FASTFALL 30
@@ -279,29 +279,12 @@ static void draw(Game *g)
     if(g->dscore != g->score) { draw_score(g); g->dscore = g->score; }
 }
 
-static void delay(unsigned char tempo)
+static void delay(void)
 {
     volatile unsigned short i;
     unsigned char n;
-    for(n=(unsigned char)(11 - tempo); n; --n)
+    for(n=(unsigned char)(11 - TEMPO); n; --n)
         for(i=0;i<DELAY_UNIT;++i) { }
-}
-
-static void draw_tempo(unsigned char tempo)
-{
-    char b[3];
-    b[0] = (char)(tempo >= 10 ? '1' : ' ');
-    b[1] = (char)('0' + (tempo >= 10 ? 0 : tempo));
-    b[2] = 0;
-    fw_fill(0, 120, 142, 30, 16);
-    fw_text(b, 124, 144);
-}
-
-static unsigned char tempo_key(unsigned char tempo, unsigned short key)
-{
-    if(key==KEY_RIGHT && tempo<10) ++tempo;
-    if(key==KEY_LEFT && tempo>1) --tempo;
-    return tempo;
 }
 
 #ifndef DINO_TEST
@@ -309,22 +292,16 @@ void game_main(void)
 {
     Game g;
     unsigned short key, seed;
-    unsigned char tempo;
     g.hiscore = 0;
-    tempo = TEMPO_DEFAULT;
     fw_clear();
     fw_text("IC35 Dino", 80, 40);
     fw_text("Hoch/Leer: Sprung", 40, 70);
     fw_text("Runter: Ducken", 40, 90);
-    fw_text("Enter: Start  Q: Ende", 20, 110);
-    fw_text("Links/Rechts: Tempo", 30, 126);
-    fw_text("Tempo", 60, 144);
-    draw_tempo(tempo);
+    fw_text("Enter: Start  Q: Ende", 20, 120);
     seed = 1;
     for(;;) {
         key = fw_poll();
         ++seed;
-        if(key==KEY_LEFT||key==KEY_RIGHT) { tempo = tempo_key(tempo, key); draw_tempo(tempo); }
         if(key=='q'||key=='Q') return;
         if(key==13||key==10||key==' '||key==KEY_UP) break;
     }
@@ -334,10 +311,9 @@ void game_main(void)
         while(g.state == ST_RUN) {
             key = fw_poll();
             if(key=='q'||key=='Q') return;
-            tempo = tempo_key(tempo, key);
             step(&g, key);
             draw(&g);
-            delay(tempo);
+            delay();
         }
         draw(&g);
         fw_text("GAME OVER", 85, 50);
