@@ -21,7 +21,7 @@ void fw_fill(unsigned short color, short x, short y, short w, short h) CALL0;
 
 /* Einstellbar: Geschwindigkeit pro Frame und Wartezeit am echten Geraet abstimmen */
 #define DELAY_UNIT 2500   /* Schleifendurchlaeufe pro Tempo-Stufe */
-#define TEMPO 8           /* Festwert: 1 = langsam ... 10 = schnell */
+#define TEMPO 10          /* Festwert: 1 = langsam ... 10 = schnell */
 #define JUMP_V 112     /* 1/16 px pro Frame */
 #define GRAV 10        /* 1/16 px pro Frame^2 */
 #define FASTFALL 30
