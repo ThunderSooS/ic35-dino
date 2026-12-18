@@ -1,0 +1,26 @@
+name: Build PC-Testlauf
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bauen
+        shell: bash
+        run: gcc -Wall -Wextra -o sim pc/sim.c src/game.c
+      - name: Ausfuehren
+        shell: bash
+        run: ./sim
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sim-${{ matrix.os }}
+          path: sim*
